@@ -1,0 +1,14 @@
+{
+  "name": "abaplint-repro-ki-4-delete-adjacent-table-line",
+  "private": true,
+  "type": "module",
+  "description": "Reproduction: DELETE ADJACENT DUPLICATES ... COMPARING table_line fails in @abaplint/runtime",
+  "scripts": {
+    "test": "abap_transpile > /dev/null && node test/repro.mjs",
+    "verify-fix": "git apply patches/*.patch && npm test; status=$?; git apply -R patches/*.patch; exit $status"
+  },
+  "devDependencies": {
+    "@abaplint/runtime": "2.15.1",
+    "@abaplint/transpiler-cli": "2.15.1"
+  }
+}

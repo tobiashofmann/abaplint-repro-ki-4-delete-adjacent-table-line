@@ -1,0 +1,21 @@
+--- a/node_modules/@abaplint/runtime/build/src/statements/delete_internal.js
++++ b/node_modules/@abaplint/runtime/build/src/statements/delete_internal.js
+@@ -60,7 +60,7 @@
+             else if (options?.comparing) {
+                 let match = false;
+                 for (const compareField of options.comparing) {
+-                    match = (0, compare_1.eq)(prev.get()[compareField], i.get()[compareField]);
++                    match = (0, compare_1.eq)(comparedValue(prev, compareField), comparedValue(i, compareField));
+                     if (!match) {
+                         break;
+                     }
+@@ -152,4 +152,8 @@
+         abap.builtin.sy.get().subrc.set(deleted > 0 ? 0 : 4);
+     }
+ }
++/** The value a COMPARING field refers to; table_line is the whole row, also for elementary row types */
++function comparedValue(row, field) {
++    return field.toLowerCase() === "table_line" ? row : row.get()[field];
++}
+ //# sourceMappingURL=delete_internal.js.map
+\ No newline at end of file

@@ -1,0 +1,7 @@
+{
+  "className": "ZCL_KI4_REPRO",
+  "cases": [
+    { "method": "ELEMENTARY_ROWS", "description": "table of i: (1 1 2 3 3) keeps (1 2 3)", "expected": "sy-subrc = 0, lines = 3" },
+    { "method": "STRUCTURED_ROWS", "description": "table_line compares the whole structured row", "expected": "sy-subrc = 0, lines = 2" }
+  ]
+}

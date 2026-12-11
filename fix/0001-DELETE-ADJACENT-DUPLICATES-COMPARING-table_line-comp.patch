@@ -1,0 +1,100 @@
+From bead0099bd97e2b6915c66bb619220bc5dbd5485 Mon Sep 17 00:00:00 2001
+From: Tobias Hofmann <2013590+tobiashofmann@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 10:51:22 +0100
+Subject: [PATCH] DELETE ADJACENT DUPLICATES COMPARING table_line: compare the
+ whole row
+
+COMPARING table_line read row.get()['table_line'], which is undefined for
+every row type, so the statement failed with
+"TypeError: Cannot read properties of undefined (reading 'get')".
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../runtime/src/statements/delete_internal.ts |  9 +++-
+ test/statements/delete_internal.ts            | 47 ++++++++++++++++++-
+ 2 files changed, 53 insertions(+), 3 deletions(-)
+
+diff --git a/packages/runtime/src/statements/delete_internal.ts b/packages/runtime/src/statements/delete_internal.ts
+index 38acc37b..5c5870ae 100644
+--- a/packages/runtime/src/statements/delete_internal.ts
++++ b/packages/runtime/src/statements/delete_internal.ts
+@@ -82,7 +82,7 @@ export async function deleteInternal(target: Table | HashedTable | FieldSymbol,
+       } else if (options?.comparing) {
+         let match = false;
+         for (const compareField of options.comparing) {
+-          match = eq(prev.get()[compareField], i.get()[compareField]);
++          match = eq(comparedValue(prev, compareField), comparedValue(i, compareField));
+           if (!match) {
+             break;
+           }
+@@ -173,4 +173,9 @@ export async function deleteInternal(target: Table | HashedTable | FieldSymbol,
+   if (options?.where || options?.from) {
+     abap.builtin.sy.get().subrc.set(deleted > 0 ? 0 : 4);
+   }
+-}
+\ No newline at end of file
++}
++
++/** The value a COMPARING field refers to; table_line is the whole row, also for elementary row types */
++function comparedValue(row: any, field: string): any {
++  return field.toLowerCase() === "table_line" ? row : row.get()[field];
++}
+diff --git a/test/statements/delete_internal.ts b/test/statements/delete_internal.ts
+index b6465a66..a287fb2d 100644
+--- a/test/statements/delete_internal.ts
++++ b/test/statements/delete_internal.ts
+@@ -1412,4 +1412,49 @@ WRITE / lines( tab ).`;
+     expect(abap.console.get()).to.equal("4\n6");
+   });
+ 
+-});
+\ No newline at end of file
++  it("DELETE ADJACENT DUPLICATES COMPARING table_line, elementary rows", async () => {
++    const code = `
++DATA tab TYPE STANDARD TABLE OF i WITH EMPTY KEY.
++tab = VALUE #( ( 1 ) ( 1 ) ( 2 ) ( 3 ) ( 3 ) ( 3 ) ).
++DELETE ADJACENT DUPLICATES FROM tab COMPARING table_line.
++WRITE / sy-subrc.
++LOOP AT tab INTO DATA(row).
++  WRITE / row.
++ENDLOOP.`;
++    const js = await run(code);
++    const f = new AsyncFunction("abap", js);
++    await f(abap);
++    expect(abap.console.get()).to.equal("0\n1\n2\n3");
++  });
++
++  it("DELETE ADJACENT DUPLICATES COMPARING table_line, nothing deleted", async () => {
++    const code = `
++DATA tab TYPE STANDARD TABLE OF string WITH EMPTY KEY.
++tab = VALUE #( ( |a| ) ( |b| ) ( |a| ) ).
++DELETE ADJACENT DUPLICATES FROM tab COMPARING table_line.
++WRITE / sy-subrc.
++WRITE / lines( tab ).`;
++    const js = await run(code);
++    const f = new AsyncFunction("abap", js);
++    await f(abap);
++    expect(abap.console.get()).to.equal("4\n3");
++  });
++
++  it("DELETE ADJACENT DUPLICATES COMPARING table_line, structured rows compare the whole row", async () => {
++    const code = `
++TYPES: BEGIN OF ty_row,
++         key TYPE i,
++         val TYPE i,
++       END OF ty_row.
++DATA tab TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.
++tab = VALUE #( ( key = 1 val = 1 ) ( key = 1 val = 1 ) ( key = 1 val = 2 ) ).
++DELETE ADJACENT DUPLICATES FROM tab COMPARING table_line.
++WRITE / sy-subrc.
++WRITE / lines( tab ).`;
++    const js = await run(code);
++    const f = new AsyncFunction("abap", js);
++    await f(abap);
++    expect(abap.console.get()).to.equal("0\n2");
++  });
++
++});
+-- 
+2.56.0
+
