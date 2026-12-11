@@ -57,7 +57,7 @@ function comparedValue(row: any, field: string): any {
 
 It adds three tests to `test/statements/delete_internal.ts` (elementary rows, nothing to delete with
 `sy-subrc = 4`, structured rows). All tests of `delete_internal`, `contains`, `matches` and `cond` pass
-(79 passing).
+(79 passing). The full test suite has the same failures before and after the change (296, all in tests that need a database or network in the local environment).
 
 To check the same change against the published package:
 
