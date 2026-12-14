@@ -1,7 +1,8 @@
 # `DELETE ADJACENT DUPLICATES … COMPARING table_line` fails with a TypeError
 
-**Component:** `@abaplint/runtime` · **Versions:** 2.15.1 (`@abaplint/transpiler-cli` 2.15.1), source commit
-[`99b53378`](https://github.com/abaplint/transpiler/commit/99b53378); the code is unchanged on `main` at `389e238e`.
+**Component:** `@abaplint/runtime` · **Versions:** 2.15.1 and 2.15.2 (`@abaplint/transpiler-cli` of the same
+version), source commit [`99b53378`](https://github.com/abaplint/transpiler/commit/99b53378); the code is unchanged on
+`main` at [`bb1f2b90`](https://github.com/abaplint/transpiler/commit/bb1f2b90).
 
 ## Summary
 
@@ -47,7 +48,7 @@ already treat the pseudo component specially; `DELETE ADJACENT` does not.
 ## Fix
 
 [`fix/0001-DELETE-ADJACENT-DUPLICATES-COMPARING-table_line-comp.patch`](fix/) (`git am` on
-`abaplint/transpiler` at `99b53378`) resolves `table_line` to the whole row:
+`abaplint/transpiler` at `99b53378`; also applies cleanly to `bb1f2b90`) resolves `table_line` to the whole row:
 
 ```ts
 function comparedValue(row: any, field: string): any {
