@@ -4,6 +4,9 @@
 version), source commit [`99b53378`](https://github.com/abaplint/transpiler/commit/99b53378); the code is unchanged on
 `main` at [`bb1f2b90`](https://github.com/abaplint/transpiler/commit/bb1f2b90).
 
+**Issue:** [abaplint/transpiler#2362](https://github.com/abaplint/transpiler/issues/2362) · **Pull request:**
+[abaplint/transpiler#2363](https://github.com/abaplint/transpiler/pull/2363)
+
 ## Summary
 
 `DELETE ADJACENT DUPLICATES FROM itab COMPARING table_line` throws
@@ -48,7 +51,8 @@ already treat the pseudo component specially; `DELETE ADJACENT` does not.
 ## Fix
 
 [`fix/0001-DELETE-ADJACENT-DUPLICATES-COMPARING-table_line-comp.patch`](fix/) (`git am` on
-`abaplint/transpiler` at `99b53378`; also applies cleanly to `bb1f2b90`) resolves `table_line` to the whole row:
+`abaplint/transpiler` at `99b53378`; also applies cleanly to `bb1f2b90`) resolves `table_line` to the whole row; the same change is proposed in
+[#2363](https://github.com/abaplint/transpiler/pull/2363):
 
 ```ts
 function comparedValue(row: any, field: string): any {
